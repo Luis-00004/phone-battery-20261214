@@ -24,11 +24,29 @@ LINE = " ".join(BEATS)
 DEFAULT_OUTPUT = "/output/entry.txt"
 
 
+def check_line(line):
+    """Guard the kit limits before anything is written.
+
+    The entry must stay a single line of at most 25 words and
+    1-200 characters; fail loudly instead of writing a bad entry.
+    """
+    word_count = len(line.split())
+    if word_count > 25:
+        raise SystemExit(
+            f"Entry line is {word_count} words; limit is 25 words."
+        )
+    if not 1 <= len(line) <= 200:
+        raise SystemExit(
+            f"Entry line is {len(line)} characters; limit is 1-200 characters."
+        )
+
+
 def main(argv):
     if len(argv) > 2:
         print(f"Usage: {argv[0]} [output_path]", file=sys.stderr)
         return 2
 
+    check_line(LINE)
     output_path = argv[1] if len(argv) == 2 else DEFAULT_OUTPUT
     parent = os.path.dirname(os.path.abspath(output_path))
     os.makedirs(parent, exist_ok=True)
